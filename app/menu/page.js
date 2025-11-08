@@ -7,7 +7,7 @@ import { AuthContext } from '@/context/AuthContext';
 import { useRouter } from 'next/navigation';
 import Toast from '@/components/Toast';
 
-export default function MenuPage() {
+function MenuContent() {
   const { addToCart } = useContext(CartContext);
   const { isAuthenticated } = useContext(AuthContext);
   const router = useRouter();
@@ -19,15 +19,12 @@ export default function MenuPage() {
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [sortBy, setSortBy] = useState('name');
 
-  // Set category from URL parameter on mount
   useEffect(() => {
     const categoryParam = searchParams.get('category');
     if (categoryParam) {
       setSelectedCategory(categoryParam);
     }
   }, [searchParams]);
-
-  // Local food images available
   const localFoodImages = [
     '/images/foods/f-product-1.jpg',
     '/images/foods/f-product-2.jpg',
@@ -39,13 +36,11 @@ export default function MenuPage() {
     '/images/foods/food-4.png',
   ];
 
-  // Function to get fixed food image based on ID
   const getFoodImage = (id) => {
     return localFoodImages[(id - 1) % localFoodImages.length];
   };
 
   const allFoodItems = [
-    // Breakfast
     {
       id: 1,
       name: 'Sunny side toast',
@@ -79,7 +74,6 @@ export default function MenuPage() {
       description: 'Whole wheat toast with avocado',
     },
 
-    // Main Course
     {
       id: 5,
       name: 'Classic margherita pizza',
@@ -112,8 +106,6 @@ export default function MenuPage() {
       image: getFoodImage(8),
       description: 'Juicy beef burger with cheese',
     },
-
-    // Desserts
     {
       id: 9,
       name: 'Chocolate brownies',
@@ -146,8 +138,6 @@ export default function MenuPage() {
       image: getFoodImage(12),
       description: 'Decadent chocolate cake',
     },
-
-    // Beverages
     {
       id: 13,
       name: 'Cotton candy cocktail',
@@ -182,13 +172,11 @@ export default function MenuPage() {
     },
   ];
 
-  // Filter items
   const filteredItems =
     selectedCategory === 'all'
       ? allFoodItems
       : allFoodItems.filter((item) => item.category === selectedCategory);
 
-  // Sort items
   const sortedItems = [...filteredItems].sort((a, b) => {
     switch (sortBy) {
       case 'name':
@@ -230,8 +218,7 @@ export default function MenuPage() {
     <div className="min-h-screen bg-[#F9F7ED] pt-24 pb-12">
       <Toast message={toastMessage} type={toastType} isVisible={toastVisible} />
 
-      <div className="container mx-auto px-6">
-        {/* Page Header */}
+      <div className="container mx-auto px-6 ">
         <div className="mb-12">
           <h1 className="font-epilogue text-2xl md:text-6xl font-medium mb-2 leading-tight text-[#34533F]">
             Our Menu
@@ -240,11 +227,8 @@ export default function MenuPage() {
             Discover our delicious selection of food and beverages
           </p>
         </div>
-
-        {/* Filter and Sort Controls */}
         <div className="bg-white p-6 rounded-lg shadow-md mb-8">
           <div className="flex flex-col md:flex-row gap-6">
-            {/* Category Filter */}
             <div className="flex-1">
               <label className="block text-sm font-semibold text-gray-700 mb-3">
                 Category
@@ -262,7 +246,6 @@ export default function MenuPage() {
               </select>
             </div>
 
-            {/* Sort */}
             <div className="flex-1">
               <label className="block text-sm font-semibold text-gray-700 mb-3">
                 Sort By
@@ -272,7 +255,7 @@ export default function MenuPage() {
                 onChange={(e) => setSortBy(e.target.value)}
                 className="w-full px-4 py-3 border  rounded-lg  border-[#ef451c] focus:outline-none focus:ring-2 focus:ring-orange-500"
               >
-                <option value="name">Name (A-Z)</option>
+                <option value="name">Price Sorting</option>
                 <option value="price-low">Price (Low to High)</option>
                 <option value="price-high">Price (High to Low)</option>
               </select>
@@ -281,7 +264,6 @@ export default function MenuPage() {
           </div>
         </div>
 
-        {/* Menu Items Grid */}
         {sortedItems.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {sortedItems.map((item) => (
@@ -289,7 +271,6 @@ export default function MenuPage() {
                 key={item.id}
                 className="bg-white rounded-lg shadow-md hover:shadow-lg transition overflow-hidden"
               >
-                {/* Image */}
                 <div className="relative h-48 overflow-hidden bg-gray-200 group">
                   <img
                     src={item.image}
@@ -298,7 +279,7 @@ export default function MenuPage() {
                   />
                 </div>
 
-                {/* Content */}
+
                 <div className="p-4">
                   <h3 className="text-lg font-semibold text-gray-800 mb-1 truncate">
                     {item.name}
@@ -307,7 +288,7 @@ export default function MenuPage() {
                     {item.description}
                   </p>
 
-                  {/* Price and Button */}
+
                   <div className="flex items-center justify-between mb-4">
                     <span className="text-2xl font-bold text-gray-800">
                       ${item.price}
@@ -337,5 +318,15 @@ export default function MenuPage() {
         )}
       </div>
     </div>
+  );
+}
+
+import { Suspense } from 'react';
+
+export default function MenuPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-[#F9F7ED] pt-24 pb-12 flex items-center justify-center">Loading...</div>}>
+      <MenuContent />
+    </Suspense>
   );
 }
